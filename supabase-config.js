@@ -1,5 +1,5 @@
 // supabase-config.js - Arquivo central de conexão com o banco de dados
-const supabaseUrl = 'https://wxjdhqduxwssvgkucqtl.supabase.co/rest/v1/';
+const supabaseUrl = 'https://wxjdhqduxwssvgkucqtl.supabase.co';
 
 // Chave PÚBLICA (publishable) — formato novo do Supabase, começa com 'sb_publishable_'.
 // É segura para ficar no código: quem protege os dados é o RLS do banco.
