@@ -1,10 +1,10 @@
 // supabase-config.js - Arquivo central de conexão com o banco de dados
-const supabaseUrl = 'https://SEU-PROJETO.supabase.co';
+const supabaseUrl = 'https://wxjdhqduxwssvgkucqtl.supabase.co/rest/v1/';
 
 // Chave PÚBLICA (publishable) — formato novo do Supabase, começa com 'sb_publishable_'.
 // É segura para ficar no código: quem protege os dados é o RLS do banco.
 // Dashboard → Settings → API Keys → Publishable and secret API keys.
-const supabaseKey = 'sb_publishable_SUA_CHAVE_PUBLISHABLE_AQUI';
+const supabaseKey = 'sb_publishable_pOEWVDJzortzjVnuFhmKUg_jzC_QCKc';
 
 if (!supabaseKey.startsWith('sb_publishable_') && !supabaseKey.startsWith('eyJ')) {
     console.error('[Supabase] ⚠️ Chave em formato desconhecido. Use a publishable (sb_publishable_...) ou a anon antiga (eyJ...).');
