@@ -10,7 +10,7 @@ const parseBRL = (str) => {
 };
 
 // ✅ Chave pública do Mercado Pago — externalizada para facilitar troca futura
-const MP_PUBLIC_KEY = "APP_USR-SUA_CHAVE_PUBLICA_MERCADO_PAGO";
+const MP_PUBLIC_KEY = "APP_USR-2dcd1a56-a86a-4967-b8ae-466813eabb1e";
 
 // Extrai a mensagem real devolvida pela Edge Function, evitando o erro genérico
 // "Edge Function returned a non-2xx status code" sem explicação para o aluno.
