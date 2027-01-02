@@ -1,7 +1,7 @@
 // ⚠️ REGRA DE DEPLOY: suba este número (v27 → v28 → ...) a CADA deploy.
 // É ele que apaga o cache antigo e força o celular a baixar o JS/HTML novo.
 // Se esquecer de subir, os alunos continuam rodando a versão velha do app.
-const SW_VERSION = 'v71';
+const SW_VERSION = 'v73';
 const NOME_DO_CACHE = 'academia-' + SW_VERSION;
 
 const ARQUIVOS_PARA_SALVAR = [
@@ -21,6 +21,7 @@ const ARQUIVOS_PARA_SALVAR = [
   './painel-perfil.js',
   './painel-ajustes.js',
   './painel-notificacoes.js',
+  './push-notificacoes.js',
   './rede-guarda.js',
   './admin-lite.js',
   './admin-notificacoes.js',
@@ -29,7 +30,7 @@ const ARQUIVOS_PARA_SALVAR = [
   './fundo-login.jpg',
   './icone-192.png',
   './icone-512.png',
-  './logo.png'
+  './badge-96.png'
 ];
 
 self.addEventListener('install', event => {
@@ -75,11 +76,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
 
   if (req.method !== 'GET') return;
-  if (url.origin !== self.location.origin) return;
 
-  // 🖼️ EXCEÇÃO: fotos do storage usam cache-first.
-  // O nome do arquivo tem timestamp (id-1695234...jpg), então foto nova = URL nova =
-  // cache novo automático. Cada foto baixa 1x por celular — economia enorme de banda.
+  // 🖼️ EXCEÇÃO: fotos do storage usam cache-first. Este teste precisa vir
+  // ANTES do filtro de mesma origem, pois o Storage fica em supabase.co.
+  // O nome do arquivo tem timestamp (id-1695234...jpg), então foto nova = URL nova.
   if (url.hostname.includes('supabase.co') && url.pathname.includes('/storage/v1/object/public/')) {
       event.respondWith(
           caches.open(NOME_DO_CACHE).then(async cache => {
@@ -96,6 +96,8 @@ self.addEventListener('fetch', event => {
       );
       return;
   }
+
+  if (url.origin !== self.location.origin) return;
 
   // Nunca cacheia chamadas de API
   if (url.hostname.includes('supabase.co') || 

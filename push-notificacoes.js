@@ -1,18 +1,28 @@
-// push-notificacoes.js (v6) — Notificações push do aluno.
+// push-notificacoes.js (v8) — Notificações push do aluno.
 // - Corrige "Registration failed - push service error" (inscrição presa com chave antiga)
 // - Pergunta automática ao entrar no app (1x por aparelho, com botão de ação)
 // Depende de: supabase-config.js (cliente "supabase") e do sw.js registrado.
 
-const PUSH_VAPID_PUBLIC_KEY = 'COLE_AQUI_SUA_CHAVE_VAPID_PUBLICA';
+const PUSH_VAPID_PUBLIC_KEY = 'BGhnUGGA1hbwsnkLuiHDVz5v6VWocIboDymxHmco7XbDv4qI2DmFmS3mzG5DIvZRBCT-mq5PcD4S3JweoGJzFrM';
 
-// Converte a chave VAPID (base64url) para o formato que o navegador exige
+// Converte a chave VAPID (base64url) para o formato que o navegador exige.
+// A validação transforma uma configuração errada em uma mensagem compreensível,
+// em vez do erro técnico "atob: string not correctly encoded".
 function _pushUrlBase64ParaUint8(base64String) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const raw = atob(base64);
-  const arr = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
-  return arr;
+  if (!base64String || base64String.includes('COLE_AQUI')) {
+    throw new Error('A chave pública das notificações ainda não foi configurada.');
+  }
+  try {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    const arr = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    if (arr.length !== 65 || arr[0] !== 4) throw new Error('formato incorreto');
+    return arr;
+  } catch (_) {
+    throw new Error('A chave pública das notificações é inválida. Confira se ela é igual à VAPID_PUBLIC_KEY do Supabase.');
+  }
 }
 
 function _pushSuportado() {
