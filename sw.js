@@ -1,7 +1,7 @@
 // ⚠️ REGRA DE DEPLOY: suba este número (v27 → v28 → ...) a CADA deploy.
 // É ele que apaga o cache antigo e força o celular a baixar o JS/HTML novo.
 // Se esquecer de subir, os alunos continuam rodando a versão velha do app.
-const SW_VERSION = 'v73';
+const SW_VERSION = 'v74';
 const NOME_DO_CACHE = 'academia-' + SW_VERSION;
 
 const ARQUIVOS_PARA_SALVAR = [

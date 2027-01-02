@@ -113,10 +113,16 @@
             const fileExt = file.name.split('.').pop();
             const fileName = `${session.user.id}-${Date.now()}.${fileExt}`;
             const { error: upErr } = await supabase.storage.from('fotos-perfil').upload(fileName, file, { upsert: true, contentType: file.type });
-            if (upErr) throw upErr;
+            if (upErr) {
+                console.error('[foto] Falha na etapa 1 — Storage:', upErr);
+                throw new Error('Arquivo recusado pelo Storage: ' + upErr.message);
+            }
             const { data: { publicUrl } } = supabase.storage.from('fotos-perfil').getPublicUrl(fileName);
             const { error: updErr } = await supabase.from('perfis').update({ foto_url: publicUrl }).eq('id', session.user.id);
-            if (updErr) throw updErr;
+            if (updErr) {
+                console.error('[foto] Falha na etapa 2 — atualização do perfil:', updErr);
+                throw new Error('A foto subiu, mas o perfil não foi atualizado: ' + updErr.message);
+            }
             // 🧹 Apaga SÓ a foto antiga (a que estava registrada no perfil)
             try {
                 const urlAntiga = perfilAntes?.foto_url || '';

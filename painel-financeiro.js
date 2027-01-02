@@ -12,6 +12,21 @@ const parseBRL = (str) => {
 // ✅ Chave pública do Mercado Pago — externalizada para facilitar troca futura
 const MP_PUBLIC_KEY = "APP_USR-SUA_CHAVE_PUBLICA_MERCADO_PAGO";
 
+// Extrai a mensagem real devolvida pela Edge Function, evitando o erro genérico
+// "Edge Function returned a non-2xx status code" sem explicação para o aluno.
+async function _detalheErroFuncao(error, fallback) {
+    if (!error) return fallback || 'Não foi possível concluir a operação.';
+    try {
+        const resposta = error.context;
+        if (resposta && typeof resposta.clone === 'function') {
+            const corpo = await resposta.clone().json();
+            const detalhe = corpo && (corpo.error || corpo.message);
+            if (detalhe) return detalhe;
+        }
+    } catch (_) { /* resposta sem JSON: usa a mensagem padrão abaixo */ }
+    return error.message || fallback || 'Não foi possível concluir a operação.';
+}
+
 
 if (typeof window.escapeHtml !== 'function') {
     window.escapeHtml = (str) => {
@@ -366,9 +381,10 @@ if (btnPagar) {
                 }
             });
 
-            if (error) throw error;
+            if (error) throw new Error(await _detalheErroFuncao(error, 'Não foi possível gerar o PIX.'));
+            if (dados?.error) throw new Error(dados.error);
 
-            if (dados.status === "pending") {
+            if (dados?.status === "pending") {
                 const transacaoInfo = dados?.point_of_interaction?.transaction_data;
                 if (!transacaoInfo || !transacaoInfo.qr_code_base64) {
                     throw new Error("O Mercado Pago demorou para gerar o QR Code. Por favor, tente novamente.");
@@ -475,16 +491,15 @@ if (btnAdiantarFatura) {
 
         const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
-               // 🔧 NOTA: Usa 'id' como proxy cronológico. Se sua tabela tiver 'created_at',
-        // troque .order('id', ...) por .order('created_at', { ascending: false })
-        // para maior precisão quando mensalidades forem inseridas fora de ordem.
+        // A data real de criação define qual é a última fatura. UUID não tem
+        // ordem cronológica e podia calcular o mês seguinte incorretamente.
         const { data: ultimaMens, error: errUltima } = await window.supabase
             .from('mensalidades')
             .select('mes, status')
             .eq('aluno_id', session.user.id)
-            .order('id', { ascending: false })
+            .order('criado_em', { ascending: false })
             .limit(1)
-            .single();
+            .maybeSingle();
 
 
         if (errUltima) {
@@ -562,7 +577,7 @@ if (btnAdiantarFatura) {
                     body: { aluno_id: session.user.id, mes: nomeProxMes, valor: valorFatura }
                 });
 
-                if (error) throw error;
+                if (error) throw new Error(await _detalheErroFuncao(error, 'Não foi possível criar a mensalidade.'));
 
                 // 🔧 CORREÇÃO 2: Trata o erro 403 de limite de adiantamento
                 if (data && data.error) {
@@ -733,7 +748,7 @@ window.abrirRecibo = async function(mesReferencia, valorPago) {
         ctx.fillText('TRIAD KICKBOXING', W / 2, 88);
         ctx.fillStyle = '#E50914';
         ctx.font = 'bold 24px Arial';
-        ctx.fillText('B R A Z I L I A N   J I U - J I T S U', W / 2, 128);
+        ctx.fillText('K I C K B O X I N G', W / 2, 128);
         ctx.fillStyle = '#999';
         ctx.font = '22px Arial';
         ctx.fillText('COMPROVANTE DE PAGAMENTO', W / 2, 165);

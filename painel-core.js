@@ -443,6 +443,7 @@ window.verificarAcesso = async function() {
         } catch (eCache) { /* sem drama */ }
     } else {
         window._tentativasVerificacao = 0;
+        window.mensalidadeAtualId = null;
         if (mesEl) mesEl.textContent = "Tudo Certo!";
         if (valEl) valEl.textContent = "R$ 0,00";
         if (statusEl) {
@@ -723,10 +724,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 const fileExt = file.name.split('.').pop();
                 const fileName = `${session.user.id}-${Date.now()}.${fileExt}`;
                 const { error: uploadError } = await supabase.storage.from('fotos-perfil').upload(fileName, file, { upsert: true, contentType: file.type });
-                if (uploadError) throw uploadError;
+                if (uploadError) {
+                    console.error('[foto] Falha na etapa 1 — Storage:', uploadError);
+                    throw new Error('Arquivo recusado pelo Storage: ' + uploadError.message);
+                }
                 const { data: { publicUrl } } = supabase.storage.from('fotos-perfil').getPublicUrl(fileName);
                 const { error: updateError } = await supabase.from('perfis').update({ foto_url: publicUrl }).eq('id', session.user.id);
-                if (updateError) throw updateError;
+                if (updateError) {
+                    console.error('[foto] Falha na etapa 2 — atualização do perfil:', updateError);
+                    throw new Error('A foto subiu, mas o perfil não foi atualizado: ' + updateError.message);
+                }
                 // 🧹 Apaga SÓ a foto antiga (a que estava registrada no perfil)
                 try {
                     const urlAntiga = perfilAntes?.foto_url || '';
